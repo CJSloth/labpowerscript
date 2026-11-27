@@ -6,6 +6,7 @@ import threading
 
 PORT = 8080
 
+
 class LabPowerHandler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith('/ping'):
@@ -18,14 +19,21 @@ class LabPowerHandler(http.server.BaseHTTPRequestHandler):
             self.send_header('Content-type', 'text/plain')
             self.end_headers()
             self.wfile.write(b'OK')
-            # Executes poweroff asynchronously after returning HTTP 200 OK
-            threading.Thread(target=lambda: os.system('/sbin/poweroff || /sbin/shutdown -h now || shutdown -h now')).start()
+            threading.Thread(
+                target=lambda: os.system('/sbin/poweroff || /sbin/shutdown -h now || shutdown -h now'),
+                daemon=True,
+            ).start()
         else:
             self.send_error(404)
 
     def log_message(self, format, *args):
-        return  # Silence console HTTP logging
+        return
+
+
+class ReusableTCPServer(socketserver.TCPServer):
+    allow_reuse_address = True
+
 
 if __name__ == '__main__':
-    with socketserver.TCPServer(('', PORT), LabPowerHandler) as httpd:
+    with ReusableTCPServer(('', PORT), LabPowerHandler) as httpd:
         httpd.serve_forever()
