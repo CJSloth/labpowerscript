@@ -30,10 +30,12 @@ while ($true) {
             }
         }
         catch {
-            # Ignore dropped client connections so the listener keeps running
+            # Keep listener loop alive if a client disconnects early
         }
         finally {
-            if ($null -ne $client) { $client.Close() }
+            if ($null -ne $client) {
+                $client.Close()
+            }
         }
     }
     Start-Sleep -Milliseconds 100
