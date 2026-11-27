@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Lab Power Setup
+Comment=Download and configure Lab Power listener and Wake-on-LAN
+Exec=/bin/bash -c 'DIR="$(cd "$(dirname "$1")" && pwd)"; bash "$DIR/bootstrap.sh"; echo ""; read -rp "Press Enter to close..."' _ %k
+Terminal=true
+Categories=Utility;System;
